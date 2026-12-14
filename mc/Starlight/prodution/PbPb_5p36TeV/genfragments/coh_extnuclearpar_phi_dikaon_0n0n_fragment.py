@@ -1,0 +1,26 @@
+import FWCore.ParameterSet.Config as cms
+
+externalLHEProducer = cms.EDProducer("ExternalLHEProducer",
+    args = cms.vstring('/eos/cms/store/group/phys_heavyions/zhuz/public/mc/PhiToKK/5p36TeV/starlight/starlight_coh_extnuclearpar_phi_0n0n_el9_amd64_gcc11_CMSSW_13_2_10_tarball.tgz'),
+    nEvents = cms.untracked.uint32(100),
+    numberOfParameters = cms.uint32(1),
+    outputFile = cms.string('cmsgrid_final.lhe'),
+    scriptName = cms.FileInPath('GeneratorInterface/LHEInterface/data/run_generic_tarball_cvmfs.sh')
+)
+
+generator = cms.EDFilter("Pythia8HadronizerFilter",
+    PythiaParameters = cms.PSet(
+        skip_hadronization = cms.vstring(
+            'ProcessLevel:all = off',
+            'Check:event = off'
+        ),
+        parameterSets = cms.vstring('skip_hadronization')
+    ),
+    comEnergy = cms.double(5362.0),
+    filterEfficiency = cms.untracked.double(1.0),
+    maxEventsToPrint = cms.untracked.int32(1),
+    pythiaHepMCVerbosity = cms.untracked.bool(False),
+    pythiaPylistVerbosity = cms.untracked.int32(1)
+)
+
+ProductionFilterSequence = cms.Sequence(generator)
